@@ -1,0 +1,21 @@
+pipeline:
+  name: daily_orders
+  schedule: "0 2 * * *"
+  source:
+    type: csv
+    path: data/orders.csv
+    header: true
+  transforms:
+    - type: deduplicate
+      keys: [order_id]
+    - type: filter
+      condition: "total_amount > 0"
+  sink:
+    type: parquet
+    path: output/orders
+  quality:
+    - check: null_percent
+      column: order_id
+      threshold: 0
+    - check: row_count_min
+      value: 100
